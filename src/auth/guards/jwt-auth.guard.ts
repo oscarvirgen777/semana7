@@ -1,14 +1,19 @@
+
 import {
   CanActivate,
   ExecutionContext,
   Injectable,
   UnauthorizedException,
-  InternalServerErrorException,
 } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import * as jwt from 'jsonwebtoken'
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
+  constructor(
+    private readonly configService: ConfigService,
+  ) {}
+
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest()
     const header = request.headers.authorization
@@ -17,12 +22,10 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Token no proporcionado')
     }
 
-    const secret = process.env.JWT_SECRET
+    const secret = this.configService.get<string>('JWT_SECRET')
 
     if (!secret) {
-      throw new InternalServerErrorException(
-        'No se ha configurado JWT_SECRET',
-      )
+      throw new Error('No se ha configurado JWT_SECRET')
     }
 
     try {
