@@ -5,9 +5,10 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Min,
 } from 'class-validator';
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateCitaDto {
   @ApiProperty({
@@ -15,6 +16,7 @@ export class CreateCitaDto {
     description: 'ID del paciente',
   })
   @IsInt()
+  @Min(1)
   patientId!: number;
 
   @ApiProperty({
@@ -22,6 +24,7 @@ export class CreateCitaDto {
     description: 'ID del médico',
   })
   @IsInt()
+  @Min(1)
   doctorId!: number;
 
   @ApiProperty({
@@ -31,12 +34,12 @@ export class CreateCitaDto {
   @IsDateString()
   date!: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'Consulta general',
     description: 'Notas adicionales de la cita',
-    required: false,
   })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   notes?: string;
 }

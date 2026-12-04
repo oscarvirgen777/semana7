@@ -1,42 +1,52 @@
-import { NestFactory } from '@nestjs/core'
-import { AppModule } from './app.module'
-import { ValidationPipe } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
-import { PrismaExceptionFilter } from './prisma/prisma-exception.filter'
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
-import { LoggingInterceptor } from './common/logging.interceptor'
+
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { PrismaExceptionFilter } from './prisma/prisma-exception.filter';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { LoggingInterceptor } from './common/logging.interceptor';
+import { TransformInterceptor } from './common/transform.interceptor';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule)
+  const app = await NestFactory.create(AppModule);
 
-  const configService = app.get(ConfigService)
+  const configService = app.get(ConfigService);
 
-  app.useGlobalInterceptors(new LoggingInterceptor())
-  app.useGlobalFilters(new PrismaExceptionFilter())
+  // Interceptores globales
+  app.useGlobalInterceptors(
+    new LoggingInterceptor(),
+    new TransformInterceptor(),
+  );
 
+  // Filtro global de errores Prisma
+  app.useGlobalFilters(new PrismaExceptionFilter());
+
+  // Validación global de DTOs
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       transform: true,
     }),
-  )
+  );
 
+  // Configuración Swagger
   const config = new DocumentBuilder()
     .setTitle('Clínica Salud Integral')
     .setDescription('API de la clínica, migrada a NestJS')
     .setVersion('1.0')
     .addBearerAuth()
-    .build()
+    .build();
 
-  const document = SwaggerModule.createDocument(app, config)
+  const document = SwaggerModule.createDocument(app, config);
 
-  SwaggerModule.setup('api/docs', app, document)
+  SwaggerModule.setup('api/docs', app, document);
 
-  const port = configService.get<number>('PORT', 3000)
+  const port = configService.get<number>('PORT', 3000);
 
-  await app.listen(port)
+  await app.listen(port);
 
-  console.log(`Servidor ejecutándose en el puerto ${port}`)
+  console.log(`Servidor ejecutándose en el puerto ${port}`);
 }
 
-bootstrap()
+bootstrap();
